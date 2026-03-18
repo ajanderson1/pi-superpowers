@@ -1,6 +1,6 @@
 ---
 name: using-superpowers
-description: Use when starting any conversation - establishes how to find and use skills, requiring Skill tool invocation before ANY response including clarifying questions
+description: Use when starting any conversation - establishes how to find and use skills, requiring the agent to load the relevant skill before ANY response including clarifying questions
 ---
 
 <SUBAGENT-STOP>
@@ -27,7 +27,9 @@ If CLAUDE.md, GEMINI.md, or AGENTS.md says "don't use TDD" and a skill says "alw
 
 ## How to Access Skills
 
-**In Claude Code:** Use the `Skill` tool. When you invoke a skill, its content is loaded and presented to you—follow it directly. Never use the Read tool on skill files.
+**In Claude Code:** Use the `Skill` tool. When you invoke a skill, its content is loaded and presented to you - follow it directly. Never use the Read tool on skill files.
+
+**In pi:** Use `/skill:name` when you want to force a skill. When a skill is relevant but not explicitly requested, use `read` to load its `SKILL.md` and then follow it. Pi loads skill metadata at startup and supports prompt shims such as `/superpowers`, `/brainstorm`, `/write-plan`, and `/execute-plan` when this package is installed.
 
 **In Gemini CLI:** Skills activate via the `activate_skill` tool. Gemini loads skill metadata at session start and activates the full content on demand.
 
@@ -35,7 +37,7 @@ If CLAUDE.md, GEMINI.md, or AGENTS.md says "don't use TDD" and a skill says "alw
 
 ## Platform Adaptation
 
-Skills use Claude Code tool names. Non-CC platforms: see `references/codex-tools.md` (Codex) for tool equivalents. Gemini CLI users get the tool mapping loaded automatically via GEMINI.md.
+Skills use Claude Code tool names. For pi, see `references/pi-tools.md`. For Codex, see `references/codex-tools.md`. Gemini CLI users get the tool mapping loaded automatically via GEMINI.md.
 
 # Using Skills
 

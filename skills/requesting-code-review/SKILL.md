@@ -31,7 +31,7 @@ HEAD_SHA=$(git rev-parse HEAD)
 
 **2. Dispatch code-reviewer subagent:**
 
-Use Task tool with superpowers:code-reviewer type, fill template at `code-reviewer.md`
+On pi, prefer `subagent` with the named `code-reviewer` agent when it is installed. This repo includes the agent definition at `agents/code-reviewer.md`; install it into `~/.pi/agent/agents/` or `.pi/agents/` if needed. If subagents are unavailable, perform the same review inline using the template at `code-reviewer.md`.
 
 **Placeholders:**
 - `{WHAT_WAS_IMPLEMENTED}` - What you just built

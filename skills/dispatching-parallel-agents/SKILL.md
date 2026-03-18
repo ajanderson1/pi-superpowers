@@ -13,6 +13,10 @@ When you have multiple unrelated failures (different test files, different subsy
 
 **Core principle:** Dispatch one agent per independent problem domain. Let them work concurrently.
 
+## Pi Adaptation
+
+When running in pi, use the `subagent` tool in parallel mode when available. If your pi setup uses the `task` extension instead, isolated task workers are also acceptable. If neither exists, do not fake parallelism - investigate sequentially or switch to `executing-plans`.
+
 ## When to Use
 
 ```dot
@@ -66,7 +70,7 @@ Each agent gets:
 ### 3. Dispatch in Parallel
 
 ```typescript
-// In Claude Code / AI environment
+// Platform-specific dispatch example
 Task("Fix agent-tool-abort.test.ts failures")
 Task("Fix batch-completion-behavior.test.ts failures")
 Task("Fix tool-approval-race-conditions.test.ts failures")

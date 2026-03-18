@@ -11,6 +11,13 @@ Execute plan by dispatching fresh subagent per task, with two-stage review after
 
 **Core principle:** Fresh subagent per task + two-stage review (spec then quality) = high quality, fast iteration
 
+## Pi Adaptation
+
+When running in pi:
+- Translate Claude Code `Task` references to pi's `subagent` tool when the subagent extension is installed
+- Translate `TodoWrite` references to an explicit checklist in your working notes or response unless your pi setup has a task or todo extension
+- If subagents are unavailable, stop and switch to `executing-plans` instead of improvising a partial version of this workflow
+
 ## When to Use
 
 ```dot

@@ -26,7 +26,7 @@ Thanks!
 
 ## Installation
 
-**Note:** Installation differs by platform. Claude Code or Cursor have built-in plugin marketplaces. Codex and OpenCode require manual setup.
+**Note:** Installation differs by platform. Claude Code or Cursor have built-in plugin marketplaces. Pi, Codex, and OpenCode use native package or skill discovery.
 
 ### Claude Code Official Marketplace
 
@@ -71,6 +71,24 @@ Fetch and follow instructions from https://raw.githubusercontent.com/obra/superp
 ```
 
 **Detailed docs:** [docs/README.codex.md](docs/README.codex.md)
+
+### Pi
+
+Install this fork directly as a pi package:
+
+```bash
+pi install git:github.com/lulucatdev/pi-superpowers
+```
+
+To install only for the current project:
+
+```bash
+pi install -l git:github.com/lulucatdev/pi-superpowers
+```
+
+This exposes the `skills/` library natively and adds pi prompt shims like `/superpowers`, `/brainstorm`, `/write-plan`, and `/execute-plan`.
+
+**Detailed docs:** [docs/README.pi.md](docs/README.pi.md)
 
 ### OpenCode
 
@@ -164,10 +182,16 @@ See `skills/writing-skills/SKILL.md` for the complete guide.
 
 ## Updating
 
-Skills update automatically when you update the plugin:
+Claude Code updates automatically when you update the plugin:
 
 ```bash
 /plugin update superpowers
+```
+
+Pi updates through the package manager:
+
+```bash
+pi update
 ```
 
 ## License

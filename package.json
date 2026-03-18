@@ -1,6 +1,11 @@
 {
-  "name": "superpowers",
+  "name": "pi-superpowers",
   "version": "5.0.4",
   "type": "module",
-  "main": ".opencode/plugins/superpowers.js"
+  "main": ".opencode/plugins/superpowers.js",
+  "keywords": ["pi-package", "agent-skills", "pi", "superpowers"],
+  "pi": {
+    "skills": ["./skills"],
+    "prompts": ["./prompts"]
+  }
 }
