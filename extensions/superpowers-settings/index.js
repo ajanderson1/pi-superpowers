@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -169,7 +170,10 @@ async function loadSettingsListFactory(createSettingsList) {
       import('@mariozechner/pi-tui'),
     ]);
   } catch {
-    const require = createRequire(process.argv[1] || import.meta.url);
+    // process.argv[1] is /opt/homebrew/bin/pi (a symlink). Follow it to the
+    // real path inside pi's node_modules so createRequire can find siblings.
+    const piRealPath = fs.realpathSync(process.argv[1] || '');
+    const require = createRequire(piRealPath);
     piCodingAgent = require('@mariozechner/pi-coding-agent');
     piTui = require('@mariozechner/pi-tui');
   }
