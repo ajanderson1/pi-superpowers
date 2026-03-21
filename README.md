@@ -1,4 +1,6 @@
-# Superpowers
+# Superpowers for pi
+
+> **Upstream:** Fork of [obra/superpowers](https://github.com/obra/superpowers) v5.0.5 (`7e51643`, 2026-03-17), adapted exclusively for [pi](https://github.com/anthropics/pi). Only pi integration is maintained; all other platform support has been removed.
 
 Superpowers is a complete software development workflow for your coding agents, built on top of a set of composable "skills" and some initial instructions that make sure your agent uses them.
 
