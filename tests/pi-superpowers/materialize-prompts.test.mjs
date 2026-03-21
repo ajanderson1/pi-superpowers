@@ -119,8 +119,8 @@ test('/write-plan and /execute-plan embed concrete runtime paths and preserve co
   assert.match(writePlanBody, /\/runtime\/writing-plans\/SKILL\.md/);
   assert.match(executePlanBody, /\/runtime\/subagent-driven-development\/SKILL\.md/);
   assert.match(executePlanBody, /\/runtime\/executing-plans\/SKILL\.md/);
-  assert.match(executePlanBody, /prefer `subagent-driven-development` when subagents are available/i);
-  assert.match(executePlanBody, /fall back to `executing-plans`/i);
+  assert.match(executePlanBody, /prefer `superpowers:subagent-driven-development` when subagents are available/i);
+  assert.match(executePlanBody, /fall back to `superpowers:executing-plans`/i);
 });
 
 test('generated manual prompts still point at loadable runtime files when a target skill is auto-disabled', async () => {

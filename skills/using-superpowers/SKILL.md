@@ -1,5 +1,5 @@
 ---
-name: using-superpowers
+name: superpowers:using-superpowers
 description: Use when starting any conversation - establishes how to find and use skills, requiring the agent to load the relevant skill before ANY response including clarifying questions
 ---
 
@@ -27,7 +27,7 @@ If the user says "don't use TDD" and a skill says "always use TDD," follow the u
 
 ## How to Access Skills
 
-Use `/skill:name` when you want to force a skill. When a skill is relevant but not explicitly requested, use `read` to load its `SKILL.md` and then follow it. Pi loads skill metadata at startup and supports prompt shims such as `/superpowers`, `/brainstorm`, `/write-plan`, and `/execute-plan` when this package is installed.
+Use `/skill:superpowers:name` when you want to force a skill. When a skill is relevant but not explicitly requested, use `read` to load its `SKILL.md` and then follow it. Pi loads skill metadata at startup and supports prompt shims such as `/superpowers`, `/brainstorm`, `/write-plan`, and `/execute-plan` when this package is installed.
 
 ## Platform Adaptation
 

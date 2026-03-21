@@ -27,7 +27,7 @@ The bundled `superpowers-settings` extension materializes `skills/` and `prompts
 
 ### Verify
 
-Start a new pi session and run `/superpowers`, `/brainstorm`, or `/skill:using-superpowers` to confirm the extension materialized correctly.
+Start a new pi session and run `/superpowers`, `/brainstorm`, or `/skill:superpowers:using-superpowers` to confirm the extension materialized correctly.
 
 ### Recommended pi setup
 
@@ -35,7 +35,7 @@ Start a new pi session and run `/superpowers`, `/brainstorm`, or `/skill:using-s
 - `task` extension (for isolated worker runs)
 - Standard file tools: `read`, `write`, `edit`, `grep`, `glob`, `list`, `bash`
 
-If `subagent` or `task` is unavailable, the workflow still works but should fall back to `executing-plans`.
+If `subagent` or `task` is unavailable, the workflow still works but should fall back to `superpowers:executing-plans`.
 
 ### Optional: Code Reviewer Agent
 
@@ -60,7 +60,7 @@ Default mode is `manual` — skills only load on explicit invocation. Use `/supe
 ## Usage
 
 ```text
-/skill:using-superpowers
+/skill:superpowers:using-superpowers
 /brainstorm improve the onboarding flow for the pi TUI
 /write-plan implement the approved spec in docs/superpowers/specs/...
 /execute-plan docs/superpowers/plans/2026-03-20-superpowers-trigger-settings.md
@@ -172,7 +172,7 @@ Install `agents/code-reviewer.md` into `~/.pi/agent/agents/` or `.pi/agents/` as
 
 ### Subagent workflow not activating
 
-If your pi setup has no `subagent` extension, use `executing-plans` instead of `subagent-driven-development`.
+If your pi setup has no `subagent` extension, use `superpowers:executing-plans` instead of `superpowers:subagent-driven-development`.
 
 ## Acknowledgments
 

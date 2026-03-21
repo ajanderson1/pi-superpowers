@@ -1,5 +1,5 @@
 ---
-name: subagent-driven-development
+name: superpowers:subagent-driven-development
 description: Use when executing implementation plans with independent tasks in the current session
 ---
 
@@ -16,7 +16,7 @@ Execute plan by dispatching fresh subagent per task, with two-stage review after
 When running in pi:
 - Translate `Task` tool references to pi's `subagent` tool when the subagent extension is installed
 - Translate `TodoWrite` references to an explicit checklist in your working notes or response unless your pi setup has a task or todo extension
-- If subagents are unavailable, stop and switch to `executing-plans` instead of improvising a partial version of this workflow
+- If subagents are unavailable, stop and switch to `superpowers:executing-plans` instead of improvising a partial version of this workflow
 
 ## When to Use
 

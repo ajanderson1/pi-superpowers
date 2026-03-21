@@ -19,7 +19,7 @@ Skills may reference tool names from other platforms. Use the pi equivalents:
 
 ## No subagent extension
 
-If your pi setup does not have `subagent` or `task`, use the same workflow inline and prefer `executing-plans` over `subagent-driven-development`.
+If your pi setup does not have `subagent` or `task`, use the same workflow inline and prefer `superpowers:executing-plans` over `superpowers:subagent-driven-development`.
 
 ## Named reviewer agents
 

@@ -1,5 +1,5 @@
 ---
-name: dispatching-parallel-agents
+name: superpowers:dispatching-parallel-agents
 description: Use when facing 2+ independent tasks that can be worked on without shared state or sequential dependencies
 ---
 
@@ -15,7 +15,7 @@ When you have multiple unrelated failures (different test files, different subsy
 
 ## Pi Adaptation
 
-When running in pi, use the `subagent` tool in parallel mode when available. If your pi setup uses the `task` extension instead, isolated task workers are also acceptable. If neither exists, do not fake parallelism - investigate sequentially or switch to `executing-plans`.
+When running in pi, use the `subagent` tool in parallel mode when available. If your pi setup uses the `task` extension instead, isolated task workers are also acceptable. If neither exists, do not fake parallelism - investigate sequentially or switch to `superpowers:executing-plans`.
 
 ## When to Use
 
