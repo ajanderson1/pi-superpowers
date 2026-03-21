@@ -1,6 +1,6 @@
 {
   "name": "pi-superpowers",
-  "version": "5.0.4",
+  "version": "0.1.0",
   "type": "module",
   "keywords": ["pi-package", "agent-skills", "pi", "superpowers"],
   "pi": {
