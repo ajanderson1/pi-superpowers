@@ -113,7 +113,11 @@ pi-superpowers/
 
 ## Syncing with upstream
 
-This project is forked from [obra/superpowers](https://github.com/obra/superpowers). The upstream remote is already configured as `upstream`.
+This project is forked from [obra/superpowers](https://github.com/obra/superpowers). Set up the upstream remote if not already configured:
+
+```bash
+git remote add upstream https://github.com/obra/superpowers.git
+```
 
 ### Check for upstream updates
 

@@ -171,13 +171,22 @@ async function loadSettingsListFactory(createSettingsList) {
       import('@mariozechner/pi-tui'),
     ]);
   } catch {
-    const piRealPath = fs.realpathSync(process.argv[1] || '');
-    const piPkgDir = path.resolve(path.dirname(piRealPath), '..');
-    const toURL = (f) => pathToFileURL(f).href;
-    [piCodingAgent, piTui] = await Promise.all([
-      import(toURL(path.join(piPkgDir, 'dist', 'index.js'))),
-      import(toURL(path.join(piPkgDir, 'node_modules', '@mariozechner', 'pi-tui', 'dist', 'index.js'))),
-    ]);
+    if (!process.argv[1]) {
+      throw new Error('Failed to load pi runtime packages: process.argv[1] is not set. Is this running inside pi?');
+    }
+    try {
+      const piRealPath = fs.realpathSync(process.argv[1]);
+      const piPkgDir = path.resolve(path.dirname(piRealPath), '..');
+      const toURL = (f) => pathToFileURL(f).href;
+      [piCodingAgent, piTui] = await Promise.all([
+        import(toURL(path.join(piPkgDir, 'dist', 'index.js'))),
+        import(toURL(path.join(piPkgDir, 'node_modules', '@mariozechner', 'pi-tui', 'dist', 'index.js'))),
+      ]);
+    } catch (fallbackError) {
+      throw new Error(
+        `Failed to load pi runtime packages. Ensure pi-superpowers is installed via 'pi install'. Details: ${fallbackError.message}`,
+      );
+    }
   }
 
   const { getSettingsListTheme } = piCodingAgent;
