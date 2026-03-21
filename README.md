@@ -1,203 +1,183 @@
 # Superpowers for pi
 
-> **Upstream:** Fork of [obra/superpowers](https://github.com/obra/superpowers) v5.0.5 (`7e51643`, 2026-03-17), adapted exclusively for [pi](https://github.com/anthropics/pi). Only pi integration is maintained; all other platform support has been removed.
+> **Upstream:** Fork of [obra/superpowers](https://github.com/obra/superpowers) **v5.0.5** (commit `7e51643`, 2026-03-17).
+> 本项目仅保留 pi 适配，已移除所有 Claude Code / Codex / Cursor / OpenCode / Gemini CLI 的集成。
 
-Superpowers is a complete software development workflow for your coding agents, built on top of a set of composable "skills" and some initial instructions that make sure your agent uses them.
+Superpowers 是一套面向编码智能体的完整软件开发工作流，由一组可组合的 "skills" 和一套确保智能体使用它们的引导机制构成。
 
-## How it works
+## 工作原理
 
-It starts from the moment you fire up your coding agent. As soon as it sees that you're building something, it *doesn't* just jump into trying to write code. Instead, it steps back and asks you what you're really trying to do.
+当你开始构建某个功能时，智能体不会直接写代码，而是先通过提问理解你真正想做什么。达成共识后，它会把设计文档拆解成足够小的实现计划（每步 2-5 分钟），强调 TDD、YAGNI 和 DRY。然后通过 subagent-driven-development 流程逐任务分派子智能体执行，配合两阶段代码评审。
 
-Once it's teased a spec out of the conversation, it shows it to you in chunks short enough to actually read and digest.
+## 安装
 
-After you've signed off on the design, your agent puts together an implementation plan that's clear enough for an enthusiastic junior engineer with poor taste, no judgement, no project context, and an aversion to testing to follow. It emphasizes true red/green TDD, YAGNI (You Aren't Gonna Need It), and DRY.
-
-Next up, once you say "go", it launches a *subagent-driven-development* process, having agents work through each engineering task, inspecting and reviewing their work, and continuing forward. It's not uncommon for your agent to be able to work autonomously for a couple hours at a time without deviating from the plan you put together.
-
-There's a bunch more to it, but that's the core of the system. The bundled extension exposes the workflow through runtime-managed skills, prompt shims, and opt-in trigger settings.
-
-## Installation
-
-Install globally:
+全局安装：
 
 ```bash
 pi install git:github.com/lulucatdev/pi-superpowers
 ```
 
-Or install only for the current project:
+仅当前项目安装：
 
 ```bash
 pi install -l git:github.com/lulucatdev/pi-superpowers
 ```
 
-Pi loads the package through the bundled `superpowers-settings` extension, which materializes the runtime `skills/` and `prompts/` resources for the current session.
+安装后通过 `superpowers-settings` 扩展在运行时物化 `skills/` 和 `prompts/` 资源。
 
-### What You Get
+### 验证
 
-- The full Superpowers skills library via the bundled pi extension
-- Pi prompt shims: `/superpowers`, `/brainstorm`, `/write-plan`, `/execute-plan`
-- Pi-specific tool mapping for the most important workflow skills
+启动新的 pi 会话，运行 `/superpowers`、`/brainstorm` 或 `/skill:using-superpowers`，确认扩展已正确物化。
 
-### Recommended pi Setup
+### 推荐的 pi 环境
 
-This package works best with pi installations that already have:
+- `subagent` 扩展（用于评审和实现任务分发）
+- `task` 扩展（用于隔离工作进程）
+- 标准文件工具：`read`、`write`、`edit`、`grep`、`glob`、`list`、`bash`
 
-- `subagent` support for reviewer and implementer handoffs
-- `task` support for isolated worker runs
-- standard file tools like `read`, `write`, `edit`, `grep`, `glob`, `list`, and `bash`
+如果没有 `subagent` 或 `task`，工作流仍可运行，但应回退到 `executing-plans`。
 
-If `subagent` or `task` is unavailable, the workflow still works, but skills that assume subagents should fall back to inline execution with `executing-plans`.
+### 可选：安装 Code Reviewer Agent
 
-### Optional Code Reviewer Agent
-
-Pi package manifests do not currently auto-install `agents/` resources. To use the bundled `code-reviewer` agent with pi's `subagent` extension, copy or symlink it into your pi agents directory.
-
-Global install example:
+pi 包清单目前不会自动安装 `agents/` 资源。如需使用内置的 `code-reviewer` 智能体：
 
 ```bash
+# 全局
 mkdir -p ~/.pi/agent/agents
-ln -sf ~/.pi/agent/git/github.com/lulucatdev/pi-superpowers/agents/code-reviewer.md ~/.pi/agent/agents/code-reviewer.md
-```
+ln -sf ~/.pi/agent/git/github.com/lulucatdev/pi-superpowers/agents/code-reviewer.md \
+       ~/.pi/agent/agents/code-reviewer.md
 
-Project-local install example:
-
-```bash
+# 或项目级
 mkdir -p .pi/agents
-ln -sf .pi/git/github.com/lulucatdev/pi-superpowers/agents/code-reviewer.md .pi/agents/code-reviewer.md
+ln -sf .pi/git/github.com/lulucatdev/pi-superpowers/agents/code-reviewer.md \
+       .pi/agents/code-reviewer.md
 ```
 
-After that, skills that request the `code-reviewer` agent can dispatch it through `subagent`.
+### 触发设置
 
-### Verify Installation
+默认为 `manual` 模式——技能仅在显式调用时加载。通过 `/superpowers-settings` 可切换为 `auto`，或逐个技能启用自动触发。修改后运行 `/reload`。
 
-Start a new pi session and run `/superpowers`, `/brainstorm`, or `/skill:using-superpowers` to confirm the bundled extension materialized the runtime-managed prompts and skills.
-
-### Superpowers Trigger Settings
-
-Pi installs default to `manual` workflow entry for `using-superpowers`, so that skill is loaded for explicit commands and prompts but does not auto-trigger until you opt in.
-
-Use `/superpowers-settings` to edit the `superpowers` section in `~/.pi/agent/settings.json` and:
-
-- switch between `manual` and `auto`
-- enable or disable auto-trigger for individual Superpowers skills
-
-Run `/reload` after changing these settings so the current pi session rebuilds the runtime-managed skills and prompts.
-
-## Usage
-
-Examples:
+## 使用
 
 ```text
 /skill:using-superpowers
-/brainstorm improve the onboarding flow for the pi TUI
-/write-plan implement the approved onboarding spec in docs/superpowers/specs/...
-/execute-plan docs/superpowers/plans/2026-03-18-onboarding.md
+/brainstorm 改进 pi TUI 的新用户引导流程
+/write-plan 实现 docs/superpowers/specs/ 中已批准的规格
+/execute-plan docs/superpowers/plans/2026-03-20-superpowers-trigger-settings.md
 ```
 
-By default, pi keeps `using-superpowers` in manual mode. Use `/superpowers-settings` if you want to opt specific skills into auto-trigger behavior.
+## 核心工作流
 
-## The Basic Workflow
+1. **brainstorming** — 通过苏格拉底式提问打磨设计
+2. **using-git-worktrees** — 在新分支创建隔离工作区
+3. **writing-plans** — 将设计拆解为可执行任务（含完整代码和验证步骤）
+4. **subagent-driven-development** / **executing-plans** — 逐任务执行 + 两阶段评审
+5. **test-driven-development** — RED-GREEN-REFACTOR 循环
+6. **requesting-code-review** — 按严重级别报告问题
+7. **finishing-a-development-branch** — 验证测试、合并/PR/清理
 
-1. **brainstorming** - Activates before writing code. Refines rough ideas through questions, explores alternatives, presents design in sections for validation. Saves design document.
+## 技能库
 
-2. **using-git-worktrees** - Activates after design approval. Creates isolated workspace on new branch, runs project setup, verifies clean test baseline.
+| 类别 | 技能 | 说明 |
+|------|------|------|
+| 测试 | test-driven-development | RED-GREEN-REFACTOR 循环 |
+| 调试 | systematic-debugging | 四阶段根因分析 |
+| 调试 | verification-before-completion | 完成前验证 |
+| 协作 | brainstorming | 苏格拉底式设计精炼 |
+| 协作 | writing-plans | 详细实现计划 |
+| 协作 | executing-plans | 批量执行+检查点 |
+| 协作 | dispatching-parallel-agents | 并发子智能体 |
+| 协作 | requesting-code-review | 评审前检查清单 |
+| 协作 | receiving-code-review | 响应反馈 |
+| 协作 | using-git-worktrees | 并行开发分支 |
+| 协作 | finishing-a-development-branch | 合并/PR 决策 |
+| 协作 | subagent-driven-development | 两阶段评审快速迭代 |
+| 元 | writing-skills | 创建新技能的指南 |
+| 元 | using-superpowers | 技能系统入门 |
 
-3. **writing-plans** - Activates with approved design. Breaks work into bite-sized tasks (2-5 minutes each). Every task has exact file paths, complete code, verification steps.
+## 项目结构
 
-4. **subagent-driven-development** or **executing-plans** - Activates with plan. Dispatches fresh subagent per task with two-stage review (spec compliance, then code quality), or executes in batches with human checkpoints.
+```
+pi-superpowers/
+├── extensions/superpowers-settings/  # pi 扩展（运行时物化）
+├── skills/                           # 14 个核心技能
+├── prompts/                          # pi prompt shims
+├── agents/                           # code-reviewer 智能体
+├── tests/
+│   ├── pi-superpowers/               # 扩展单元测试
+│   └── brainstorm-server/            # 可视化服务器测试
+├── docs/superpowers/                 # 本项目的计划和规格
+├── package.json                      # pi 包清单
+└── LICENSE                           # MIT
+```
 
-5. **test-driven-development** - Activates during implementation. Enforces RED-GREEN-REFACTOR: write failing test, watch it fail, write minimal code, watch it pass, commit. Deletes code written before tests.
+## 与上游同步
 
-6. **requesting-code-review** - Activates between tasks. Reviews against plan, reports issues by severity. Critical issues block progress.
+本项目 fork 自 [obra/superpowers](https://github.com/obra/superpowers)。上游远程仓库已配置为 `upstream`。
 
-7. **finishing-a-development-branch** - Activates when tasks complete. Verifies tests, presents options (merge/PR/keep/discard), cleans up worktree.
+### 查看上游更新
 
-**The agent checks for relevant skills before any task.** Mandatory workflows, not suggestions.
+```bash
+git fetch upstream
+git log HEAD..upstream/main --oneline
+```
 
-## What's Inside
+### 合并上游更新
 
-### Skills Library
+```bash
+git fetch upstream
+git checkout -b sync-upstream-YYYY-MM-DD
+git merge upstream/main
+# 解决冲突（重点关注 skills/ 目录的变更）
+# 删除上游新增的非 pi 文件（如有）
+git commit
+```
 
-**Testing**
-- **test-driven-development** - RED-GREEN-REFACTOR cycle (includes testing anti-patterns reference)
+### 合并后检查清单
 
-**Debugging**
-- **systematic-debugging** - 4-phase root cause process (includes root-cause-tracing, defense-in-depth, condition-based-waiting techniques)
-- **verification-before-completion** - Ensure it's actually fixed
+- [ ] 确认无新增的 `.claude-plugin/`、`.codex/`、`.cursor-plugin/`、`.opencode/`、`GEMINI.md`、`hooks/`、`commands/` 等非 pi 文件
+- [ ] 运行测试：`cd tests/pi-superpowers && node --test *.test.mjs`
+- [ ] 检查 `skills/using-superpowers/SKILL.md` 是否引入了新的多平台引用
+- [ ] 更新本 README 顶部的上游版本号和 commit hash
 
-**Collaboration**
-- **brainstorming** - Socratic design refinement
-- **writing-plans** - Detailed implementation plans
-- **executing-plans** - Batch execution with checkpoints
-- **dispatching-parallel-agents** - Concurrent subagent workflows
-- **requesting-code-review** - Pre-review checklist
-- **receiving-code-review** - Responding to feedback
-- **using-git-worktrees** - Parallel development branches
-- **finishing-a-development-branch** - Merge/PR decision workflow
-- **subagent-driven-development** - Fast iteration with two-stage review (spec compliance, then code quality)
+### 当前同步状态
 
-**Meta**
-- **writing-skills** - Create new skills following best practices (includes testing methodology)
-- **using-superpowers** - Introduction to the skills system
+| 字段 | 值 |
+|------|------|
+| 上游仓库 | [obra/superpowers](https://github.com/obra/superpowers) |
+| Fork 基准版本 | v5.0.5 |
+| Fork 基准 commit | `7e51643` (2026-03-17) |
+| 上游远程名称 | `upstream` |
 
-## Philosophy
-
-- **Test-Driven Development** - Write tests first, always
-- **Systematic over ad-hoc** - Process over guessing
-- **Complexity reduction** - Simplicity as primary goal
-- **Evidence over claims** - Verify before declaring success
-
-## Contributing
-
-Skills live directly in this repository. To contribute:
-
-1. Fork the repository
-2. Create a branch for your skill
-3. Follow the `writing-skills` skill for creating and testing new skills
-4. Submit a PR
-
-See `skills/writing-skills/SKILL.md` for the complete guide.
-
-## Updating
+## 更新本包
 
 ```bash
 pi update
 ```
 
-If you installed from a local checkout instead of `pi install`, just pull the repo updates and restart pi.
+如果是从本地 checkout 安装的，直接拉取仓库更新并重启 pi。
 
-## Troubleshooting
+## 排错
 
-### Skills are not showing up
+### 技能没有出现
 
-1. Run `pi list` and confirm the package is installed
-2. Restart pi after install
-3. Run `/superpowers` or `/brainstorm` to confirm the extension materialized the runtime-managed prompts and skills
-4. Run `/reload` after changing `/superpowers-settings`
+1. `pi list` 确认包已安装
+2. 安装后重启 pi
+3. 运行 `/superpowers` 或 `/brainstorm` 确认扩展已物化
+4. 修改 `/superpowers-settings` 后运行 `/reload`
 
-### Reviewer agent is missing
+### Reviewer 智能体缺失
 
-Install `agents/code-reviewer.md` into `~/.pi/agent/agents/` or `.pi/agents/` as shown above.
+按上文指引将 `agents/code-reviewer.md` 安装到 `~/.pi/agent/agents/` 或 `.pi/agents/`。
 
-### Subagent workflow does not activate
+### Subagent 工作流未激活
 
-If your pi setup does not include a `subagent` extension, use `executing-plans` instead of `subagent-driven-development`.
+如果 pi 环境没有 `subagent` 扩展，使用 `executing-plans` 代替 `subagent-driven-development`。
 
-## Sponsorship
+## 致谢
 
-If Superpowers has helped you do stuff that makes money and you are so inclined, I'd greatly appreciate it if you'd consider [sponsoring the original author's opensource work](https://github.com/sponsors/obra).
+Superpowers 原作者为 [Jesse Vincent](https://blog.fsck.com) 及 [Prime Radiant](https://primeradiant.com) 团队。如果 Superpowers 对你有帮助，欢迎 [赞助原作者](https://github.com/sponsors/obra)。
 
 ## License
 
-MIT License - see LICENSE file for details
-
-## Community
-
-Superpowers is originally built by [Jesse Vincent](https://blog.fsck.com) and the rest of the folks at [Prime Radiant](https://primeradiant.com). This fork adapts it for pi.
-
-For community support, questions, and sharing what you're building with Superpowers, join the [Discord](https://discord.gg/Jd8Vphy9jq).
-
-## Support
-
-- **Discord**: [Join on Discord](https://discord.gg/Jd8Vphy9jq)
-- **Issues**: https://github.com/lulucatdev/pi-superpowers/issues
+MIT — 详见 LICENSE 文件。
