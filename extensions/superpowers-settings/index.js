@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { homedir } from 'node:os';
@@ -158,11 +159,23 @@ async function loadSettingsListFactory(createSettingsList) {
     return createSettingsList;
   }
 
-  // pi provides these packages at runtime; keeping them lazily imported avoids test-time resolution failures.
-  const [{ getSettingsListTheme }, { SettingsList }] = await Promise.all([
-    import('@mariozechner/pi-coding-agent'),
-    import('@mariozechner/pi-tui'),
-  ]);
+  // pi provides these packages at runtime. Native dynamic import() bypasses
+  // pi's jiti/virtualModules resolution, so fall back to createRequire rooted
+  // at the pi binary (process.argv[1]) which can resolve from pi's node_modules.
+  let piCodingAgent, piTui;
+  try {
+    [piCodingAgent, piTui] = await Promise.all([
+      import('@mariozechner/pi-coding-agent'),
+      import('@mariozechner/pi-tui'),
+    ]);
+  } catch {
+    const require = createRequire(process.argv[1] || import.meta.url);
+    piCodingAgent = require('@mariozechner/pi-coding-agent');
+    piTui = require('@mariozechner/pi-tui');
+  }
+
+  const { getSettingsListTheme } = piCodingAgent;
+  const { SettingsList } = piTui;
 
   return (items, height, _theme, onChange, onClose) => new SettingsList(
     items,
