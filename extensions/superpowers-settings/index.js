@@ -1,6 +1,5 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { homedir } from 'node:os';
@@ -160,9 +159,11 @@ async function loadSettingsListFactory(createSettingsList) {
     return createSettingsList;
   }
 
-  // pi provides these packages at runtime. Native dynamic import() bypasses
-  // pi's jiti/virtualModules resolution, so fall back to createRequire rooted
-  // at the pi binary (process.argv[1]) which can resolve from pi's node_modules.
+  // pi provides these packages at runtime. Native dynamic import() by bare
+  // specifier fails when this extension is loaded from a local checkout because
+  // Node.js ESM resolution doesn't search pi's global node_modules. The
+  // packages are ESM-only (no "require" export condition), so createRequire
+  // can't load them either. Fall back to import() with resolved file URLs.
   let piCodingAgent, piTui;
   try {
     [piCodingAgent, piTui] = await Promise.all([
@@ -170,12 +171,13 @@ async function loadSettingsListFactory(createSettingsList) {
       import('@mariozechner/pi-tui'),
     ]);
   } catch {
-    // process.argv[1] is /opt/homebrew/bin/pi (a symlink). Follow it to the
-    // real path inside pi's node_modules so createRequire can find siblings.
     const piRealPath = fs.realpathSync(process.argv[1] || '');
-    const require = createRequire(piRealPath);
-    piCodingAgent = require('@mariozechner/pi-coding-agent');
-    piTui = require('@mariozechner/pi-tui');
+    const piPkgDir = path.resolve(path.dirname(piRealPath), '..');
+    const toURL = (f) => pathToFileURL(f).href;
+    [piCodingAgent, piTui] = await Promise.all([
+      import(toURL(path.join(piPkgDir, 'dist', 'index.js'))),
+      import(toURL(path.join(piPkgDir, 'node_modules', '@mariozechner', 'pi-tui', 'dist', 'index.js'))),
+    ]);
   }
 
   const { getSettingsListTheme } = piCodingAgent;
