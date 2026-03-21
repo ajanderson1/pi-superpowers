@@ -46,7 +46,7 @@ test('manual prompts preserve descriptions and embed concrete runtime skill path
   const executePlanBody = await readFile(prompts.promptMap['execute-plan'], 'utf8');
 
   assert.match(superpowersBody, /description: Apply the relevant Superpowers workflow skills to the current task/);
-  assert.match(superpowersBody, /Use the `read` tool to load `\/runtime\/using-superpowers\/SKILL\.md` first\./);
+  assert.match(superpowersBody, /Use the `read` tool to load `\/runtime\/using-superpowers\/SKILL\.md`\./);
 
   assert.match(writePlanBody, /description: Use Superpowers to turn an approved spec or requirements into an implementation plan/);
   assert.match(writePlanBody, /Use the `read` tool to load `\/runtime\/using-superpowers\/SKILL\.md`\./);
@@ -54,14 +54,14 @@ test('manual prompts preserve descriptions and embed concrete runtime skill path
   assert.match(writePlanBody, /Follow both for this work:/);
 
   assert.match(executePlanBody, /description: Execute a written Superpowers plan in pi/);
-  assert.match(executePlanBody, /Use the `read` tool to load `\/runtime\/using-superpowers\/SKILL\.md` first\./);
-  assert.match(executePlanBody, /Use the `read` tool to load `\/runtime\/subagent-driven-development\/SKILL\.md` when subagents are available\./);
-  assert.match(executePlanBody, /Use the `read` tool to load `\/runtime\/executing-plans\/SKILL\.md` when subagents are unavailable\./);
+  assert.match(executePlanBody, /Use the `read` tool to load `\/runtime\/using-superpowers\/SKILL\.md`\./);
+  assert.match(executePlanBody, /Use the `read` tool to load `\/runtime\/subagent-driven-development\/SKILL\.md`/);
+  assert.match(executePlanBody, /Use the `read` tool to load `\/runtime\/executing-plans\/SKILL\.md`/);
   assert.match(executePlanBody, /Plan or task:/);
   assert.match(executePlanBody, /\$@/);
 });
 
-test('/superpowers prompt tells the model to read the runtime skill index and load and follow paths from it for hidden skills', async () => {
+test('/superpowers prompt tells the model to read the skill index and only load enabled skills', async () => {
   const cacheDir = await mkdtemp(path.join(tmpdir(), 'sp-prompts-'));
   const prompts = await materializeManagedPrompts({
     cacheDir,
@@ -72,8 +72,8 @@ test('/superpowers prompt tells the model to read the runtime skill index and lo
   const body = await readFile(prompts.promptMap.superpowers, 'utf8');
 
   assert.match(body, /Use the `read` tool to load `\/runtime\/skill-index\.json`/);
-  assert.match(body, /When another Superpowers skill applies, use the runtime path from that index to load and follow that skill with the `read` tool/i);
-  assert.match(body, /even if that skill is hidden from `<available_skills>`/i);
+  assert.match(body, /Only load and follow skills where `autoTrigger` is `true`/i);
+  assert.match(body, /Skip disabled skills unless the user explicitly requests one by name/i);
   assert.match(body, /\$@/);
 });
 
@@ -96,12 +96,12 @@ test('manual prompts wrap embedded runtime paths in code formatting', async () =
   const writePlanBody = await readFile(prompts.promptMap['write-plan'], 'utf8');
   const executePlanBody = await readFile(prompts.promptMap['execute-plan'], 'utf8');
 
-  assert.match(superpowersBody, /load `\/runtime\/Superpowers Skills\/using-superpowers \(manual\)\/SKILL\.md` first\./);
+  assert.match(superpowersBody, /load `\/runtime\/Superpowers Skills\/using-superpowers \(manual\)\/SKILL\.md`\./);
   assert.match(superpowersBody, /load `\/runtime\/Superpowers Skills\/skill-index v2\.json`/);
   assert.match(brainstormBody, /load `\/runtime\/Superpowers Skills\/brainstorming v2\/SKILL\.md`\./);
   assert.match(writePlanBody, /load `\/runtime\/Superpowers Skills\/write-plan\.alpha\/SKILL\.md`\./);
-  assert.match(executePlanBody, /load `\/runtime\/Superpowers Skills\/subagent-driven-development\.beta\/SKILL\.md` when subagents are available\./);
-  assert.match(executePlanBody, /load `\/runtime\/Superpowers Skills\/executing-plans final\/SKILL\.md` when subagents are unavailable\./);
+  assert.match(executePlanBody, /load `\/runtime\/Superpowers Skills\/subagent-driven-development\.beta\/SKILL\.md`\./);
+  assert.match(executePlanBody, /load `\/runtime\/Superpowers Skills\/executing-plans final\/SKILL\.md`\./);
 });
 
 test('/write-plan and /execute-plan embed concrete runtime paths and preserve conditional guidance', async () => {
