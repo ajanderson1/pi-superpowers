@@ -1,6 +1,6 @@
 # pi Tool Mapping
 
-Skills use Claude Code tool names. When you encounter these in a skill, use the closest pi equivalent:
+Skills may reference tool names from other platforms. Use the pi equivalents:
 
 | Skill references | pi equivalent |
 |-----------------|---------------|

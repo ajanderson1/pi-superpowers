@@ -4,117 +4,95 @@ Superpowers is a complete software development workflow for your coding agents, 
 
 ## How it works
 
-It starts from the moment you fire up your coding agent. As soon as it sees that you're building something, it *doesn't* just jump into trying to write code. Instead, it steps back and asks you what you're really trying to do. 
+It starts from the moment you fire up your coding agent. As soon as it sees that you're building something, it *doesn't* just jump into trying to write code. Instead, it steps back and asks you what you're really trying to do.
 
-Once it's teased a spec out of the conversation, it shows it to you in chunks short enough to actually read and digest. 
+Once it's teased a spec out of the conversation, it shows it to you in chunks short enough to actually read and digest.
 
-After you've signed off on the design, your agent puts together an implementation plan that's clear enough for an enthusiastic junior engineer with poor taste, no judgement, no project context, and an aversion to testing to follow. It emphasizes true red/green TDD, YAGNI (You Aren't Gonna Need It), and DRY. 
+After you've signed off on the design, your agent puts together an implementation plan that's clear enough for an enthusiastic junior engineer with poor taste, no judgement, no project context, and an aversion to testing to follow. It emphasizes true red/green TDD, YAGNI (You Aren't Gonna Need It), and DRY.
 
-Next up, once you say "go", it launches a *subagent-driven-development* process, having agents work through each engineering task, inspecting and reviewing their work, and continuing forward. It's not uncommon for Claude to be able to work autonomously for a couple hours at a time without deviating from the plan you put together.
+Next up, once you say "go", it launches a *subagent-driven-development* process, having agents work through each engineering task, inspecting and reviewing their work, and continuing forward. It's not uncommon for your agent to be able to work autonomously for a couple hours at a time without deviating from the plan you put together.
 
-There's a bunch more to it, but that's the core of the system. And because the skills trigger automatically, you don't need to do anything special. Your coding agent just has Superpowers.
-
-
-## Sponsorship
-
-If Superpowers has helped you do stuff that makes money and you are so inclined, I'd greatly appreciate it if you'd consider [sponsoring my opensource work](https://github.com/sponsors/obra).
-
-Thanks! 
-
-- Jesse
-
+There's a bunch more to it, but that's the core of the system. The bundled extension exposes the workflow through runtime-managed skills, prompt shims, and opt-in trigger settings.
 
 ## Installation
 
-**Note:** Installation differs by platform. Claude Code or Cursor have built-in plugin marketplaces. Pi, Codex, and OpenCode use native package or skill discovery.
-
-### Claude Code Official Marketplace
-
-Superpowers is available via the [official Claude plugin marketplace](https://claude.com/plugins/superpowers)
-
-Install the plugin from Claude marketplace:
-
-```bash
-/plugin install superpowers@claude-plugins-official
-```
-
-### Claude Code (via Plugin Marketplace)
-
-In Claude Code, register the marketplace first:
-
-```bash
-/plugin marketplace add obra/superpowers-marketplace
-```
-
-Then install the plugin from this marketplace:
-
-```bash
-/plugin install superpowers@superpowers-marketplace
-```
-
-### Cursor (via Plugin Marketplace)
-
-In Cursor Agent chat, install from marketplace:
-
-```text
-/add-plugin superpowers
-```
-
-or search for "superpowers" in the plugin marketplace.
-
-### Codex
-
-Tell Codex:
-
-```
-Fetch and follow instructions from https://raw.githubusercontent.com/obra/superpowers/refs/heads/main/.codex/INSTALL.md
-```
-
-**Detailed docs:** [docs/README.codex.md](docs/README.codex.md)
-
-### Pi
-
-Install this fork directly as a pi package:
+Install globally:
 
 ```bash
 pi install git:github.com/lulucatdev/pi-superpowers
 ```
 
-To install only for the current project:
+Or install only for the current project:
 
 ```bash
 pi install -l git:github.com/lulucatdev/pi-superpowers
 ```
 
-This exposes the `skills/` library natively and adds pi prompt shims like `/superpowers`, `/brainstorm`, `/write-plan`, and `/execute-plan`.
+Pi loads the package through the bundled `superpowers-settings` extension, which materializes the runtime `skills/` and `prompts/` resources for the current session.
 
-**Detailed docs:** [docs/README.pi.md](docs/README.pi.md)
+### What You Get
 
-### OpenCode
+- The full Superpowers skills library via the bundled pi extension
+- Pi prompt shims: `/superpowers`, `/brainstorm`, `/write-plan`, `/execute-plan`
+- Pi-specific tool mapping for the most important workflow skills
 
-Tell OpenCode:
+### Recommended pi Setup
 
-```
-Fetch and follow instructions from https://raw.githubusercontent.com/obra/superpowers/refs/heads/main/.opencode/INSTALL.md
-```
+This package works best with pi installations that already have:
 
-**Detailed docs:** [docs/README.opencode.md](docs/README.opencode.md)
+- `subagent` support for reviewer and implementer handoffs
+- `task` support for isolated worker runs
+- standard file tools like `read`, `write`, `edit`, `grep`, `glob`, `list`, and `bash`
 
-### Gemini CLI
+If `subagent` or `task` is unavailable, the workflow still works, but skills that assume subagents should fall back to inline execution with `executing-plans`.
+
+### Optional Code Reviewer Agent
+
+Pi package manifests do not currently auto-install `agents/` resources. To use the bundled `code-reviewer` agent with pi's `subagent` extension, copy or symlink it into your pi agents directory.
+
+Global install example:
 
 ```bash
-gemini extensions install https://github.com/obra/superpowers
+mkdir -p ~/.pi/agent/agents
+ln -sf ~/.pi/agent/git/github.com/lulucatdev/pi-superpowers/agents/code-reviewer.md ~/.pi/agent/agents/code-reviewer.md
 ```
 
-To update:
+Project-local install example:
 
 ```bash
-gemini extensions update superpowers
+mkdir -p .pi/agents
+ln -sf .pi/git/github.com/lulucatdev/pi-superpowers/agents/code-reviewer.md .pi/agents/code-reviewer.md
 ```
+
+After that, skills that request the `code-reviewer` agent can dispatch it through `subagent`.
 
 ### Verify Installation
 
-Start a new session in your chosen platform and ask for something that should trigger a skill (for example, "help me plan this feature" or "let's debug this issue"). The agent should automatically invoke the relevant superpowers skill.
+Start a new pi session and run `/superpowers`, `/brainstorm`, or `/skill:using-superpowers` to confirm the bundled extension materialized the runtime-managed prompts and skills.
+
+### Superpowers Trigger Settings
+
+Pi installs default to `manual` workflow entry for `using-superpowers`, so that skill is loaded for explicit commands and prompts but does not auto-trigger until you opt in.
+
+Use `/superpowers-settings` to edit the `superpowers` section in `~/.pi/agent/settings.json` and:
+
+- switch between `manual` and `auto`
+- enable or disable auto-trigger for individual Superpowers skills
+
+Run `/reload` after changing these settings so the current pi session rebuilds the runtime-managed skills and prompts.
+
+## Usage
+
+Examples:
+
+```text
+/skill:using-superpowers
+/brainstorm improve the onboarding flow for the pi TUI
+/write-plan implement the approved onboarding spec in docs/superpowers/specs/...
+/execute-plan docs/superpowers/plans/2026-03-18-onboarding.md
+```
+
+By default, pi keeps `using-superpowers` in manual mode. Use `/superpowers-settings` if you want to opt specific skills into auto-trigger behavior.
 
 ## The Basic Workflow
 
@@ -145,7 +123,7 @@ Start a new session in your chosen platform and ask for something that should tr
 - **systematic-debugging** - 4-phase root cause process (includes root-cause-tracing, defense-in-depth, condition-based-waiting techniques)
 - **verification-before-completion** - Ensure it's actually fixed
 
-**Collaboration** 
+**Collaboration**
 - **brainstorming** - Socratic design refinement
 - **writing-plans** - Detailed implementation plans
 - **executing-plans** - Batch execution with checkpoints
@@ -167,8 +145,6 @@ Start a new session in your chosen platform and ask for something that should tr
 - **Complexity reduction** - Simplicity as primary goal
 - **Evidence over claims** - Verify before declaring success
 
-Read more: [Superpowers for Claude Code](https://blog.fsck.com/2025/10/09/superpowers/)
-
 ## Contributing
 
 Skills live directly in this repository. To contribute:
@@ -182,17 +158,32 @@ See `skills/writing-skills/SKILL.md` for the complete guide.
 
 ## Updating
 
-Claude Code updates automatically when you update the plugin:
-
-```bash
-/plugin update superpowers
-```
-
-Pi updates through the package manager:
-
 ```bash
 pi update
 ```
+
+If you installed from a local checkout instead of `pi install`, just pull the repo updates and restart pi.
+
+## Troubleshooting
+
+### Skills are not showing up
+
+1. Run `pi list` and confirm the package is installed
+2. Restart pi after install
+3. Run `/superpowers` or `/brainstorm` to confirm the extension materialized the runtime-managed prompts and skills
+4. Run `/reload` after changing `/superpowers-settings`
+
+### Reviewer agent is missing
+
+Install `agents/code-reviewer.md` into `~/.pi/agent/agents/` or `.pi/agents/` as shown above.
+
+### Subagent workflow does not activate
+
+If your pi setup does not include a `subagent` extension, use `executing-plans` instead of `subagent-driven-development`.
+
+## Sponsorship
+
+If Superpowers has helped you do stuff that makes money and you are so inclined, I'd greatly appreciate it if you'd consider [sponsoring the original author's opensource work](https://github.com/sponsors/obra).
 
 ## License
 
@@ -200,12 +191,11 @@ MIT License - see LICENSE file for details
 
 ## Community
 
-Superpowers is built by [Jesse Vincent](https://blog.fsck.com) and the rest of the folks at [Prime Radiant](https://primeradiant.com).
+Superpowers is originally built by [Jesse Vincent](https://blog.fsck.com) and the rest of the folks at [Prime Radiant](https://primeradiant.com). This fork adapts it for pi.
 
-For community support, questions, and sharing what you're building with Superpowers, join us on [Discord](https://discord.gg/Jd8Vphy9jq).
+For community support, questions, and sharing what you're building with Superpowers, join the [Discord](https://discord.gg/Jd8Vphy9jq).
 
 ## Support
 
-- **Discord**: [Join us on Discord](https://discord.gg/Jd8Vphy9jq)
-- **Issues**: https://github.com/obra/superpowers/issues
-- **Marketplace**: https://github.com/obra/superpowers-marketplace
+- **Discord**: [Join on Discord](https://discord.gg/Jd8Vphy9jq)
+- **Issues**: https://github.com/lulucatdev/pi-superpowers/issues
