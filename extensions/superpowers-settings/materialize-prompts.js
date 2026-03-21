@@ -61,7 +61,7 @@ function renderBrainstormPrompt({ usingSuperpowers, brainstorming, brainstorming
     lines.push(renderLoadInstruction(brainstorming));
     lines.push('Follow both for this task:');
   } else {
-    lines.push('Note: the `superpowers:brainstorming` skill is currently disabled. Proceed without it unless the user explicitly enables it.');
+    lines.push('Note: the `superpowers-brainstorming` skill is currently disabled. Proceed without it unless the user explicitly enables it.');
   }
   lines.push('', '$@', '');
   return lines.join('\n');
@@ -74,7 +74,7 @@ function renderWritePlanPrompt({ usingSuperpowers, writingPlans, writingPlansEna
     lines.push(renderLoadInstruction(writingPlans));
     lines.push('Follow both for this work:');
   } else {
-    lines.push('Note: the `superpowers:writing-plans` skill is currently disabled. Proceed without it unless the user explicitly enables it.');
+    lines.push('Note: the `superpowers-writing-plans` skill is currently disabled. Proceed without it unless the user explicitly enables it.');
   }
   lines.push('', '$@', '');
   return lines.join('\n');
@@ -84,17 +84,17 @@ function renderExecutePlanPrompt({ usingSuperpowers, subagentDrivenDevelopment, 
   const lines = [renderFrontmatter(PROMPT_DESCRIPTIONS['execute-plan'])];
   lines.push(`${renderLoadInstruction(usingSuperpowers)}`);
   if (sddEnabled) {
-    lines.push('Prefer `superpowers:subagent-driven-development` when subagents are available.');
+    lines.push('Prefer `superpowers-subagent-driven-development` when subagents are available.');
     lines.push(renderLoadInstruction(subagentDrivenDevelopment));
   }
   if (executingPlansEnabled) {
     if (sddEnabled) {
-      lines.push('Otherwise, fall back to `superpowers:executing-plans`.');
+      lines.push('Otherwise, fall back to `superpowers-executing-plans`.');
     }
     lines.push(renderLoadInstruction(executingPlans));
   }
   if (!sddEnabled && !executingPlansEnabled) {
-    lines.push('Note: both `superpowers:subagent-driven-development` and `superpowers:executing-plans` are currently disabled. Proceed without them unless the user explicitly enables one.');
+    lines.push('Note: both `superpowers-subagent-driven-development` and `superpowers-executing-plans` are currently disabled. Proceed without them unless the user explicitly enables one.');
   }
   lines.push('', 'Plan or task:', '$@', '');
   return lines.join('\n');
@@ -115,11 +115,11 @@ export async function materializeManagedPrompts({
     'execute-plan': path.join(promptsRoot, 'execute-plan.md'),
   };
 
-  const usingSuperpowers = requireSkillFile(skillMap, 'using-superpowers');
-  const brainstorming = requireSkillFile(skillMap, 'brainstorming');
-  const writingPlans = requireSkillFile(skillMap, 'writing-plans');
-  const subagentDrivenDevelopment = requireSkillFile(skillMap, 'subagent-driven-development');
-  const executingPlans = requireSkillFile(skillMap, 'executing-plans');
+  const usingSuperpowers = requireSkillFile(skillMap, 'superpowers-using-superpowers');
+  const brainstorming = requireSkillFile(skillMap, 'superpowers-brainstorming');
+  const writingPlans = requireSkillFile(skillMap, 'superpowers-writing-plans');
+  const subagentDrivenDevelopment = requireSkillFile(skillMap, 'superpowers-subagent-driven-development');
+  const executingPlans = requireSkillFile(skillMap, 'superpowers-executing-plans');
   const requiredSkillIndexPath = requireRuntimePath(
     skillIndexPath,
     'Missing runtime skill index path',
@@ -139,7 +139,7 @@ export async function materializeManagedPrompts({
     renderBrainstormPrompt({
       usingSuperpowers,
       brainstorming,
-      brainstormingEnabled: isSkillEnabled(skillMap, 'brainstorming'),
+      brainstormingEnabled: isSkillEnabled(skillMap, 'superpowers-brainstorming'),
     }),
     'utf8',
   );
@@ -148,7 +148,7 @@ export async function materializeManagedPrompts({
     renderWritePlanPrompt({
       usingSuperpowers,
       writingPlans,
-      writingPlansEnabled: isSkillEnabled(skillMap, 'writing-plans'),
+      writingPlansEnabled: isSkillEnabled(skillMap, 'superpowers-writing-plans'),
     }),
     'utf8',
   );
@@ -158,8 +158,8 @@ export async function materializeManagedPrompts({
       usingSuperpowers,
       subagentDrivenDevelopment,
       executingPlans,
-      sddEnabled: isSkillEnabled(skillMap, 'subagent-driven-development'),
-      executingPlansEnabled: isSkillEnabled(skillMap, 'executing-plans'),
+      sddEnabled: isSkillEnabled(skillMap, 'superpowers-subagent-driven-development'),
+      executingPlansEnabled: isSkillEnabled(skillMap, 'superpowers-executing-plans'),
     }),
     'utf8',
   );

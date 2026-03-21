@@ -19,11 +19,11 @@ async function writeFixtureFile(root, relativePath, content = '') {
 async function createPackageFixture() {
   const root = await mkdtemp(path.join(tmpdir(), 'sp-skill-index-'));
 
-  await writeFixtureFile(root, 'skills/using-superpowers/SKILL.md', '---\nname: using-superpowers\n---\n');
-  await writeFixtureFile(root, 'skills/brainstorming/SKILL.md', '---\nname: brainstorming\n---\n');
-  await writeFixtureFile(root, 'skills/brainstorming/visual-companion.md', '# support file\n');
-  await writeFixtureFile(root, 'skills/writing-plans/SKILL.md', '---\nname: writing-plans\n---\n');
-  await writeFixtureFile(root, 'skills/writing-plans/plan-document-reviewer-prompt.md', '# support file\n');
+  await writeFixtureFile(root, 'skills/superpowers-using-superpowers/SKILL.md', '---\nname: superpowers-using-superpowers\n---\n');
+  await writeFixtureFile(root, 'skills/superpowers-brainstorming/SKILL.md', '---\nname: superpowers-brainstorming\n---\n');
+  await writeFixtureFile(root, 'skills/superpowers-brainstorming/visual-companion.md', '# support file\n');
+  await writeFixtureFile(root, 'skills/superpowers-writing-plans/SKILL.md', '---\nname: superpowers-writing-plans\n---\n');
+  await writeFixtureFile(root, 'skills/superpowers-writing-plans/plan-document-reviewer-prompt.md', '# support file\n');
   await writeFixtureFile(root, 'skills/not-a-skill/README.md', '# missing top-level skill file\n');
   await mkdir(path.join(root, 'skills', 'skill-md-directory', 'SKILL.md'), { recursive: true });
   await writeFixtureFile(root, 'skills/nested/child/SKILL.md', '---\nname: child\n---\n');
@@ -40,13 +40,13 @@ test('discovers only direct child skill directories with a top-level SKILL.md', 
   const managedSkills = await listManagedSuperpowersSkills(packageRoot);
   const names = managedSkills.map((skill) => skill.name).sort();
 
-  assert.deepEqual(names, ['brainstorming', 'using-superpowers', 'writing-plans']);
+  assert.deepEqual(names, ['superpowers-brainstorming', 'superpowers-using-superpowers', 'superpowers-writing-plans']);
   assert.deepEqual(
     managedSkills.map((skill) => skill.dir.href).sort(),
     [
-      pathToFileURL(`${path.join(root, 'skills', 'brainstorming')}/`).href,
-      pathToFileURL(`${path.join(root, 'skills', 'using-superpowers')}/`).href,
-      pathToFileURL(`${path.join(root, 'skills', 'writing-plans')}/`).href,
+      pathToFileURL(`${path.join(root, 'skills', 'superpowers-brainstorming')}/`).href,
+      pathToFileURL(`${path.join(root, 'skills', 'superpowers-using-superpowers')}/`).href,
+      pathToFileURL(`${path.join(root, 'skills', 'superpowers-writing-plans')}/`).href,
     ],
   );
   assert.ok(
@@ -75,7 +75,7 @@ test('accepts a non-trailing-slash file URL package root', async () => {
   const managedSkills = await listManagedSuperpowersSkills(pathToFileURL(root));
   const names = managedSkills.map((skill) => skill.name).sort();
 
-  assert.deepEqual(names, ['brainstorming', 'using-superpowers', 'writing-plans']);
+  assert.deepEqual(names, ['superpowers-brainstorming', 'superpowers-using-superpowers', 'superpowers-writing-plans']);
 });
 
 test('manual mode disables using-superpowers by default and keeps others enabled', async () => {
@@ -87,9 +87,9 @@ test('manual mode disables using-superpowers by default and keeps others enabled
     skills: {},
   });
 
-  assert.equal(resolved.find((skill) => skill.name === 'using-superpowers').autoTrigger, false);
-  assert.equal(resolved.find((skill) => skill.name === 'brainstorming').autoTrigger, true);
-  assert.equal(resolved.find((skill) => skill.name === 'writing-plans').autoTrigger, true);
+  assert.equal(resolved.find((skill) => skill.name === 'superpowers-using-superpowers').autoTrigger, false);
+  assert.equal(resolved.find((skill) => skill.name === 'superpowers-brainstorming').autoTrigger, true);
+  assert.equal(resolved.find((skill) => skill.name === 'superpowers-writing-plans').autoTrigger, true);
 });
 
 test('explicit skill overrides win over trigger mode presets', async () => {
@@ -99,12 +99,12 @@ test('explicit skill overrides win over trigger mode presets', async () => {
     packageRoot,
     triggerMode: 'manual',
     skills: {
-      'using-superpowers': { autoTrigger: true },
-      brainstorming: { autoTrigger: false },
+      'superpowers-using-superpowers': { autoTrigger: true },
+      'superpowers-brainstorming': { autoTrigger: false },
     },
   });
 
-  assert.equal(resolved.find((skill) => skill.name === 'using-superpowers').autoTrigger, true);
-  assert.equal(resolved.find((skill) => skill.name === 'brainstorming').autoTrigger, false);
-  assert.equal(resolved.find((skill) => skill.name === 'writing-plans').autoTrigger, true);
+  assert.equal(resolved.find((skill) => skill.name === 'superpowers-using-superpowers').autoTrigger, true);
+  assert.equal(resolved.find((skill) => skill.name === 'superpowers-brainstorming').autoTrigger, false);
+  assert.equal(resolved.find((skill) => skill.name === 'superpowers-writing-plans').autoTrigger, true);
 });

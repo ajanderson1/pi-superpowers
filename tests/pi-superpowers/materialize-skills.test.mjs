@@ -15,12 +15,12 @@ test('writes disable-model-invocation for auto-disabled skills and still keeps t
     skills: {},
   });
 
-  const skillFile = result.skillMap['using-superpowers'].skillFile;
+  const skillFile = result.skillMap['superpowers-using-superpowers'].skillFile;
   const body = await readFile(skillFile, 'utf8');
 
   assert.match(body, /disable-model-invocation: true/);
-  assert.ok(result.skillPaths.some((entry) => entry.includes('using-superpowers')));
-  assert.equal(result.skillMap['using-superpowers'].autoTrigger, false);
+  assert.ok(result.skillPaths.some((entry) => entry.includes('superpowers-using-superpowers')));
+  assert.equal(result.skillMap['superpowers-using-superpowers'].autoTrigger, false);
 });
 
 test('writes skill-index.json with runtime skill metadata', async () => {
@@ -33,9 +33,9 @@ test('writes skill-index.json with runtime skill metadata', async () => {
   });
 
   const index = JSON.parse(await readFile(result.skillIndexPath, 'utf8'));
-  assert.equal(index.brainstorming.autoTrigger, true);
-  assert.ok(index.brainstorming.skillFile.endsWith(`${path.sep}SKILL.md`));
-  assert.match(index.brainstorming.description, /creative work/i);
+  assert.equal(index["superpowers-brainstorming"].autoTrigger, true);
+  assert.ok(index["superpowers-brainstorming"].skillFile.endsWith(`${path.sep}SKILL.md`));
+  assert.match(index["superpowers-brainstorming"].description, /creative work/i);
 });
 
 test('mirrors nested support files needed by relative skill references', async () => {
@@ -47,7 +47,7 @@ test('mirrors nested support files needed by relative skill references', async (
     skills: {},
   });
 
-  const supportFile = path.join(result.skillMap['using-superpowers'].skillDir, 'references', 'pi-tools.md');
+  const supportFile = path.join(result.skillMap['superpowers-using-superpowers'].skillDir, 'references', 'pi-tools.md');
   const info = await stat(supportFile);
   assert.ok(info.isFile());
 });
@@ -61,7 +61,7 @@ test('preserves executable mode for mirrored helper scripts', async () => {
     skills: {},
   });
 
-  const scriptInfo = await stat(path.join(result.skillMap.brainstorming.skillDir, 'scripts', 'start-server.sh'));
+  const scriptInfo = await stat(path.join(result.skillMap["superpowers-brainstorming"].skillDir, 'scripts', 'start-server.sh'));
   assert.ok((scriptInfo.mode & 0o111) !== 0);
 });
 

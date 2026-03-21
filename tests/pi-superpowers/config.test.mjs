@@ -15,12 +15,12 @@ test('missing superpowers config defaults to manual mode and disables using-supe
   const root = await mkdtemp(path.join(tmpdir(), 'sp-config-'));
   const settingsPath = path.join(root, 'settings.json');
 
-  const result = await loadSuperpowersSettings(settingsPath, ['using-superpowers', 'brainstorming']);
+  const result = await loadSuperpowersSettings(settingsPath, ['superpowers-using-superpowers', 'superpowers-brainstorming']);
 
   assert.equal(result.error, undefined);
   assert.equal(result.settings.triggerMode, DEFAULT_TRIGGER_MODE);
-  assert.equal(result.settings.skills['using-superpowers'].autoTrigger, false);
-  assert.equal(result.settings.skills.brainstorming.autoTrigger, true);
+  assert.equal(result.settings.skills['superpowers-using-superpowers'].autoTrigger, false);
+  assert.equal(result.settings.skills["superpowers-brainstorming"].autoTrigger, true);
   assert.deepEqual(result.warnings, []);
 });
 
@@ -29,7 +29,7 @@ test('invalid top-level JSON object is reported without overwrite', async () => 
   const settingsPath = path.join(root, 'settings.json');
   await writeFile(settingsPath, '[]');
 
-  const result = await loadSuperpowersSettings(settingsPath, ['using-superpowers']);
+  const result = await loadSuperpowersSettings(settingsPath, ['superpowers-using-superpowers']);
 
   assert.equal(result.error?.code, 'INVALID_TOP_LEVEL');
   assert.equal((await readFile(settingsPath, 'utf8')).trim(), '[]');
@@ -40,7 +40,7 @@ test('malformed JSON is reported without overwrite', async () => {
   const settingsPath = path.join(root, 'settings.json');
   await writeFile(settingsPath, '{broken');
 
-  const result = await loadSuperpowersSettings(settingsPath, ['using-superpowers']);
+  const result = await loadSuperpowersSettings(settingsPath, ['superpowers-using-superpowers']);
 
   assert.equal(result.error?.code, 'INVALID_JSON');
   assert.equal((await readFile(settingsPath, 'utf8')).trim(), '{broken');
@@ -52,21 +52,21 @@ test('invalid superpowers values emit warnings and fall back to defaults', () =>
       superpowers: {
         triggerMode: 'weird',
         skills: {
-          'using-superpowers': { autoTrigger: 'nope' },
-          brainstorming: { autoTrigger: false },
+          'superpowers-using-superpowers': { autoTrigger: 'nope' },
+          'superpowers-brainstorming': { autoTrigger: false },
         },
       },
     },
-    ['using-superpowers', 'brainstorming'],
+    ['superpowers-using-superpowers', 'superpowers-brainstorming'],
   );
 
   assert.equal(normalized.settings.triggerMode, 'manual');
-  assert.equal(normalized.settings.skills['using-superpowers'].autoTrigger, false);
-  assert.equal(normalized.settings.skills.brainstorming.autoTrigger, false);
+  assert.equal(normalized.settings.skills['superpowers-using-superpowers'].autoTrigger, false);
+  assert.equal(normalized.settings.skills["superpowers-brainstorming"].autoTrigger, false);
   assert.ok(normalized.warnings.some((warning) => warning.code === 'INVALID_TRIGGER_MODE'));
   assert.ok(
     normalized.warnings.some(
-      (warning) => warning.code === 'INVALID_AUTO_TRIGGER' && warning.skill === 'using-superpowers',
+      (warning) => warning.code === 'INVALID_AUTO_TRIGGER' && warning.skill === 'superpowers-using-superpowers',
     ),
   );
 });
@@ -76,11 +76,11 @@ test('triggerMode auto enables using-superpowers by default', () => {
     {
       superpowers: { triggerMode: 'auto', skills: {} },
     },
-    ['using-superpowers', 'brainstorming'],
+    ['superpowers-using-superpowers', 'superpowers-brainstorming'],
   );
 
-  assert.equal(normalized.settings.skills['using-superpowers'].autoTrigger, true);
-  assert.equal(normalized.settings.skills.brainstorming.autoTrigger, true);
+  assert.equal(normalized.settings.skills['superpowers-using-superpowers'].autoTrigger, true);
+  assert.equal(normalized.settings.skills["superpowers-brainstorming"].autoTrigger, true);
 });
 
 test('explicit per-skill override wins over triggerMode preset', () => {
@@ -88,13 +88,13 @@ test('explicit per-skill override wins over triggerMode preset', () => {
     {
       superpowers: {
         triggerMode: 'auto',
-        skills: { 'using-superpowers': { autoTrigger: false } },
+        skills: { 'superpowers-using-superpowers': { autoTrigger: false } },
       },
     },
-    ['using-superpowers'],
+    ['superpowers-using-superpowers'],
   );
 
-  assert.equal(normalized.settings.skills['using-superpowers'].autoTrigger, false);
+  assert.equal(normalized.settings.skills['superpowers-using-superpowers'].autoTrigger, false);
 });
 
 test('first save creates missing settings file and parent directory', async () => {
@@ -103,12 +103,12 @@ test('first save creates missing settings file and parent directory', async () =
 
   await saveSuperpowersSettings(settingsPath, {
     triggerMode: 'manual',
-    managedSkills: { 'using-superpowers': { autoTrigger: false } },
+    managedSkills: { 'superpowers-using-superpowers': { autoTrigger: false } },
   });
 
   const saved = JSON.parse(await readFile(settingsPath, 'utf8'));
   assert.equal(saved.superpowers.triggerMode, 'manual');
-  assert.equal(saved.superpowers.skills['using-superpowers'].autoTrigger, false);
+  assert.equal(saved.superpowers.skills['superpowers-using-superpowers'].autoTrigger, false);
 });
 
 test('saving preserves unrelated settings and unmanaged skill entries', async () => {
@@ -123,7 +123,7 @@ test('saving preserves unrelated settings and unmanaged skill entries', async ()
           triggerMode: 'manual',
           skills: {
             legacy: { autoTrigger: true },
-            brainstorming: { autoTrigger: true },
+            'superpowers-brainstorming': { autoTrigger: true },
           },
         },
       },
@@ -135,8 +135,8 @@ test('saving preserves unrelated settings and unmanaged skill entries', async ()
   await saveSuperpowersSettings(settingsPath, {
     triggerMode: 'auto',
     managedSkills: {
-      'using-superpowers': { autoTrigger: true },
-      brainstorming: { autoTrigger: false },
+      'superpowers-using-superpowers': { autoTrigger: true },
+      'superpowers-brainstorming': { autoTrigger: false },
     },
   });
 
@@ -144,8 +144,8 @@ test('saving preserves unrelated settings and unmanaged skill entries', async ()
   assert.equal(saved.theme, 'light');
   assert.equal(saved.superpowers.triggerMode, 'auto');
   assert.equal(saved.superpowers.skills.legacy.autoTrigger, true);
-  assert.equal(saved.superpowers.skills['using-superpowers'].autoTrigger, true);
-  assert.equal(saved.superpowers.skills.brainstorming.autoTrigger, false);
+  assert.equal(saved.superpowers.skills['superpowers-using-superpowers'].autoTrigger, true);
+  assert.equal(saved.superpowers.skills["superpowers-brainstorming"].autoTrigger, false);
 });
 
 test('saving only persists boolean autoTrigger values and does not truthiness-coerce strings', async () => {
@@ -155,13 +155,13 @@ test('saving only persists boolean autoTrigger values and does not truthiness-co
   await saveSuperpowersSettings(settingsPath, {
     triggerMode: 'manual',
     managedSkills: {
-      'using-superpowers': { autoTrigger: 'false' },
-      brainstorming: { autoTrigger: true },
+      'superpowers-using-superpowers': { autoTrigger: 'false' },
+      'superpowers-brainstorming': { autoTrigger: true },
     },
   });
 
   const saved = JSON.parse(await readFile(settingsPath, 'utf8'));
-  assert.equal(typeof saved.superpowers.skills['using-superpowers'].autoTrigger, 'boolean');
-  assert.equal(saved.superpowers.skills['using-superpowers'].autoTrigger, false);
-  assert.equal(saved.superpowers.skills.brainstorming.autoTrigger, true);
+  assert.equal(typeof saved.superpowers.skills['superpowers-using-superpowers'].autoTrigger, 'boolean');
+  assert.equal(saved.superpowers.skills['superpowers-using-superpowers'].autoTrigger, false);
+  assert.equal(saved.superpowers.skills["superpowers-brainstorming"].autoTrigger, true);
 });

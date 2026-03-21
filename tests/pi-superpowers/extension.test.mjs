@@ -108,7 +108,7 @@ test('registers /superpowers-settings and returns runtime skill and prompt paths
 
   assert.ok(result.skillPaths.length > 0);
   assert.ok(result.promptPaths.length > 0);
-  assert.ok(skillCommands.includes('/skill:using-superpowers'));
+  assert.ok(skillCommands.includes('/skill:superpowers-using-superpowers'));
   assert.ok(result.promptPaths.every((entry) => path.isAbsolute(entry)));
   assert.ok(result.skillPaths.every((entry) => path.isAbsolute(entry)));
 });
@@ -298,7 +298,7 @@ test('resources_discover falls back to defaults on malformed settings and re-rea
 
   assert.ok(first.skillPaths.length > 0);
   assert.ok(first.promptPaths.length > 0);
-  assert.ok(first.skillPaths.some((entry) => entry.includes(`${path.sep}current${path.sep}skills${path.sep}using-superpowers`)));
+  assert.ok(first.skillPaths.some((entry) => entry.includes(`${path.sep}current${path.sep}skills${path.sep}superpowers-using-superpowers`)));
 
   await writeFile(
     settingsPath,
@@ -307,7 +307,7 @@ test('resources_discover falls back to defaults on malformed settings and re-rea
         superpowers: {
           triggerMode: 'manual',
           skills: {
-            brainstorming: { autoTrigger: false },
+            'superpowers-brainstorming': { autoTrigger: false },
           },
         },
       },
@@ -317,7 +317,7 @@ test('resources_discover falls back to defaults on malformed settings and re-rea
   );
 
   const second = await handler({ cwd: process.cwd(), reason: 'reload' }, {});
-  const brainstormingDir = second.skillPaths.find((entry) => entry.includes(`${path.sep}current${path.sep}skills${path.sep}brainstorming`));
+  const brainstormingDir = second.skillPaths.find((entry) => entry.includes(`${path.sep}current${path.sep}skills${path.sep}superpowers-brainstorming`));
   const brainstormingBody = await readFile(path.join(brainstormingDir, 'SKILL.md'), 'utf8');
 
   assert.match(brainstormingBody, /disable-model-invocation: true/);
@@ -333,7 +333,7 @@ test('resources_discover falls back to defaults when settings JSON is a non-obje
 
   const [handler] = pi.resourceHandlers;
   const result = await handler({ cwd: process.cwd(), reason: 'startup' }, {});
-  const usingSuperpowersDir = result.skillPaths.find((entry) => entry.includes(`${path.sep}using-superpowers`));
+  const usingSuperpowersDir = result.skillPaths.find((entry) => entry.includes(`${path.sep}superpowers-using-superpowers`));
   const usingSuperpowersBody = await readFile(path.join(usingSuperpowersDir, 'SKILL.md'), 'utf8');
 
   assert.match(usingSuperpowersBody, /disable-model-invocation: true/);
@@ -349,7 +349,7 @@ test('/superpowers-settings rewrites the full managed snapshot, refreshes visibl
         superpowers: {
           triggerMode: 'weird',
           skills: {
-            brainstorming: { autoTrigger: 'bad' },
+            'superpowers-brainstorming': { autoTrigger: 'bad' },
             removedSkill: { autoTrigger: true },
           },
         },
@@ -384,7 +384,7 @@ test('/superpowers-settings rewrites the full managed snapshot, refreshes visibl
         const component = await factory({ requestRender() {} }, { fg: () => '', bold: (value) => value }, {}, () => {});
         await onChangeRef.current('triggerMode', 'auto');
         afterTriggerMode = JSON.parse(await readFile(settingsPath, 'utf8'));
-        await onChangeRef.current('skill:brainstorming', 'disabled');
+        await onChangeRef.current('skill:superpowers-brainstorming', 'disabled');
         saved = JSON.parse(await readFile(settingsPath, 'utf8'));
         return component;
       },
@@ -392,23 +392,23 @@ test('/superpowers-settings rewrites the full managed snapshot, refreshes visibl
   });
 
   assert.equal(afterTriggerMode.superpowers.triggerMode, 'auto');
-  assert.equal(afterTriggerMode.superpowers.skills['using-superpowers'].autoTrigger, true);
+  assert.equal(afterTriggerMode.superpowers.skills['superpowers-using-superpowers'].autoTrigger, true);
 
   const labels = itemsSeen.map((item) => item.label);
   assert.ok(labels.includes('triggerMode'));
-  assert.ok(labels.includes('brainstorming'));
-  assert.ok(labels.includes('using-superpowers'));
+  assert.ok(labels.includes('superpowers-brainstorming'));
+  assert.ok(labels.includes('superpowers-using-superpowers'));
   assert.ok(!labels.includes('removedSkill'));
 
-  assert.equal(getItem(itemsSeen, 'skill:using-superpowers').currentValue, 'enabled');
-  assert.equal(getItem(itemsSeen, 'skill:brainstorming').currentValue, 'disabled');
-  assert.ok(settingsListRef.current.updateCalls.some((call) => call.id === 'skill:using-superpowers' && call.newValue === 'enabled'));
-  assert.ok(settingsListRef.current.updateCalls.some((call) => call.id === 'skill:brainstorming' && call.newValue === 'disabled'));
+  assert.equal(getItem(itemsSeen, 'skill:superpowers-using-superpowers').currentValue, 'enabled');
+  assert.equal(getItem(itemsSeen, 'skill:superpowers-brainstorming').currentValue, 'disabled');
+  assert.ok(settingsListRef.current.updateCalls.some((call) => call.id === 'skill:superpowers-using-superpowers' && call.newValue === 'enabled'));
+  assert.ok(settingsListRef.current.updateCalls.some((call) => call.id === 'skill:superpowers-brainstorming' && call.newValue === 'disabled'));
 
   assert.equal(saved.superpowers.triggerMode, 'auto');
   assert.equal(saved.superpowers.skills.removedSkill.autoTrigger, true);
-  assert.equal(saved.superpowers.skills['using-superpowers'].autoTrigger, true);
-  assert.equal(saved.superpowers.skills.brainstorming.autoTrigger, false);
+  assert.equal(saved.superpowers.skills['superpowers-using-superpowers'].autoTrigger, true);
+  assert.equal(saved.superpowers.skills['superpowers-brainstorming'].autoTrigger, false);
   assert.ok(notices.some((message) => /invalid/i.test(message)));
   assert.ok(notices.some((message) => message.includes('/reload')));
 });
@@ -445,28 +445,28 @@ test('/superpowers-settings serializes rapid saves and keeps a per-change snapsh
       async custom(factory) {
         const component = await factory({ requestRender() {} }, { fg: () => '', bold: (value) => value }, {}, () => {});
         const firstChange = onChangeRef.current('triggerMode', 'auto');
-        const secondChange = onChangeRef.current('skill:brainstorming', 'disabled');
-        const thirdChange = onChangeRef.current('skill:using-superpowers', 'disabled');
+        const secondChange = onChangeRef.current('skill:superpowers-brainstorming', 'disabled');
+        const thirdChange = onChangeRef.current('skill:superpowers-using-superpowers', 'disabled');
 
         await flushMicrotasks();
         assert.equal(saveCalls.length, 1);
         assert.equal(saveCalls[0].triggerMode, 'auto');
-        assert.equal(saveCalls[0].managedSkills.brainstorming.autoTrigger, true);
-        assert.equal(saveCalls[0].managedSkills['using-superpowers'].autoTrigger, true);
+        assert.equal(saveCalls[0].managedSkills['superpowers-brainstorming'].autoTrigger, true);
+        assert.equal(saveCalls[0].managedSkills['superpowers-using-superpowers'].autoTrigger, true);
 
         pendingSaves[0].resolve();
         await flushMicrotasks();
         assert.equal(saveCalls.length, 2);
         assert.equal(saveCalls[1].triggerMode, 'auto');
-        assert.equal(saveCalls[1].managedSkills.brainstorming.autoTrigger, false);
-        assert.equal(saveCalls[1].managedSkills['using-superpowers'].autoTrigger, true);
+        assert.equal(saveCalls[1].managedSkills['superpowers-brainstorming'].autoTrigger, false);
+        assert.equal(saveCalls[1].managedSkills['superpowers-using-superpowers'].autoTrigger, true);
 
         pendingSaves[1].resolve();
         await flushMicrotasks();
         assert.equal(saveCalls.length, 3);
         assert.equal(saveCalls[2].triggerMode, 'auto');
-        assert.equal(saveCalls[2].managedSkills.brainstorming.autoTrigger, false);
-        assert.equal(saveCalls[2].managedSkills['using-superpowers'].autoTrigger, false);
+        assert.equal(saveCalls[2].managedSkills['superpowers-brainstorming'].autoTrigger, false);
+        assert.equal(saveCalls[2].managedSkills['superpowers-using-superpowers'].autoTrigger, false);
 
         pendingSaves[2].resolve();
         await Promise.all([firstChange, secondChange, thirdChange]);

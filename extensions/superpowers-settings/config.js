@@ -3,7 +3,7 @@ import path from 'node:path';
 
 export const DEFAULT_TRIGGER_MODE = 'manual';
 
-const DEFAULT_SKILL_NAMES = ['using-superpowers'];
+const DEFAULT_SKILL_NAMES = ['superpowers-using-superpowers'];
 
 function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -35,7 +35,7 @@ export function presetDefaults(triggerMode, skillNames = DEFAULT_SKILL_NAMES) {
 
   for (const skillName of skillNames) {
     defaults[skillName] = {
-      autoTrigger: mode === 'auto' ? true : skillName !== 'using-superpowers',
+      autoTrigger: mode === 'auto' ? true : skillName !== 'superpowers-using-superpowers',
     };
   }
 

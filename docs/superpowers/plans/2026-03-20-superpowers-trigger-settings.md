@@ -1,6 +1,6 @@
 # Superpowers Trigger Settings Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers-subagent-driven-development (recommended) or superpowers-executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Add a pi-native `superpowers` settings layer that defaults `using-superpowers` to manual-only auto-trigger behavior, exposes `/superpowers-settings`, and preserves explicit manual entry points.
 
@@ -93,7 +93,7 @@ test('malformed settings JSON is reported without overwrite', async () => {
 
 test('invalid superpowers values emit warnings and fall back to defaults', async () => {
   const normalized = normalizeSuperpowersSettings({
-    superpowers: {
+    superpowers- {
       triggerMode: 'weird',
       skills: {
         'using-superpowers': { autoTrigger: 'nope' },
@@ -109,7 +109,7 @@ test('invalid superpowers values emit warnings and fall back to defaults', async
 
 test('auto mode enables using-superpowers by default', async () => {
   const normalized = normalizeSuperpowersSettings({
-    superpowers: { triggerMode: 'auto', skills: {} },
+    superpowers- { triggerMode: 'auto', skills: {} },
   }, ['using-superpowers']);
 
   assert.equal(normalized.settings.skills['using-superpowers'].autoTrigger, true);
@@ -117,7 +117,7 @@ test('auto mode enables using-superpowers by default', async () => {
 
 test('explicit per-skill override wins over the triggerMode preset', async () => {
   const normalized = normalizeSuperpowersSettings({
-    superpowers: {
+    superpowers- {
       triggerMode: 'auto',
       skills: { 'using-superpowers': { autoTrigger: false } },
     },
@@ -144,7 +144,7 @@ test('saving preserves unrelated settings and unmanaged skill entries', async ()
   const settingsPath = path.join(root, 'settings.json');
   await writeFile(settingsPath, JSON.stringify({
     theme: 'light',
-    superpowers: {
+    superpowers- {
       skills: {
         legacy: { autoTrigger: true },
       },
@@ -318,7 +318,7 @@ export async function listManagedSuperpowersSkills(packageRootUrl) {
 
 export async function resolveManagedSkills({ packageRoot, triggerMode, skills }) {
   const managed = await listManagedSuperpowersSkills(packageRoot);
-  const normalized = normalizeSuperpowersSettings({ superpowers: { triggerMode, skills } }, managed.map((skill) => skill.name));
+  const normalized = normalizeSuperpowersSettings({ superpowers- { triggerMode, skills } }, managed.map((skill) => skill.name));
 
   return managed.map((skill) => ({
     ...skill,
@@ -591,7 +591,7 @@ Use builders shaped like:
 
 ```js
 const PROMPT_DESCRIPTIONS = {
-  superpowers: 'Apply the relevant Superpowers workflow skills to the current task',
+  superpowers- 'Apply the relevant Superpowers workflow skills to the current task',
   brainstorm: 'Start the Superpowers brainstorming workflow for a feature, bug fix, or behavior change',
   'write-plan': 'Use Superpowers to turn an approved spec or requirements into an implementation plan',
   'execute-plan': 'Execute a written Superpowers plan in pi',
@@ -689,7 +689,7 @@ test('resources_discover falls back to defaults on malformed settings and re-rea
   assert.ok(first.skillPaths.length > 0);
 
   await writeFile(settingsPath, JSON.stringify({
-    superpowers: {
+    superpowers- {
       triggerMode: 'manual',
       skills: { brainstorming: { autoTrigger: false } },
     },
@@ -708,7 +708,7 @@ test('/superpowers-settings rewrites the full managed snapshot, surfaces warning
   const tempRoot = await mkdtemp(path.join(tmpdir(), 'sp-ext-'));
   const settingsPath = path.join(tempRoot, 'settings.json');
   await writeFile(settingsPath, JSON.stringify({
-    superpowers: {
+    superpowers- {
       triggerMode: 'weird',
       skills: {
         brainstorming: { autoTrigger: 'bad' },
