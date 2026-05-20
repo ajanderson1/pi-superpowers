@@ -1,6 +1,6 @@
 # Superpowers for pi
 
-> **Upstream:** Fork of [obra/superpowers](https://github.com/obra/superpowers) **v5.0.5** (commit `7e51643`, 2026-03-17).
+> **Upstream:** Fork of [obra/superpowers](https://github.com/obra/superpowers) **v5.1.0** (commit `f2cbfbe`, 2026-05-04).
 > This project only maintains pi integration. All Claude Code / Codex / Cursor / OpenCode / Gemini CLI support has been removed.
 
 Superpowers is a complete software development workflow for coding agents, built on composable "skills" and bootstrap instructions that ensure agents use them.
@@ -149,8 +149,8 @@ git commit
 | Field | Value |
 |-------|-------|
 | Upstream repo | [obra/superpowers](https://github.com/obra/superpowers) |
-| Fork base version | v5.0.5 |
-| Fork base commit | `7e51643` (2026-03-17) |
+| Fork base version | v5.1.0 |
+| Fork base commit | `f2cbfbe` (2026-05-04) |
 | Upstream remote | `upstream` |
 
 ## Updating
